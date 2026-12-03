@@ -519,11 +519,19 @@ loaders.beban = muatBeban;
 const fBh = $("#f-bahan");
 fBh.addEventListener("submit", async (e) => {
   e.preventDefault();
-  await api("/api/bahan", { method: "POST", body: formData(fBh) });
-  toast("Bahan tersimpan");
+  await edBh.kirim("/api/bahan", formData(fBh));
   fBh.reset();
+  edBh.selesai();
   await muatBahan();
 });
+
+const edBh = editor(fBh);
+window.editBahan = (id) => {
+  const b = BAHAN.find((x) => x.id === id);
+  fBh.nama.value = b.nama;
+  fBh.satuan.value = b.satuan;
+  edBh.mulai(id, `Edit bahan: ${b.nama}`);
+};
 
 async function muatBahan() {
   await muatMaster();
@@ -537,7 +545,7 @@ async function muatBahan() {
         { label: "Nilai persediaan", num: true, get: (r) => rp(r.nilai) },
       ],
       BAHAN,
-      (r) => `<button class="link biasa" onclick="lihatMutasi(${r.id})">Riwayat</button><button class="link" onclick="hapus('/api/bahan/${r.id}', muatBahan)">Hapus</button>`
+      (r) => `<button class="link biasa" onclick="lihatMutasi(${r.id})">Riwayat</button>` + tombolEdit("editBahan", r.id) + `<button class="link" onclick="hapus('/api/bahan/${r.id}', muatBahan)">Hapus</button>`
     ) + `<p class="total-form">Total nilai persediaan: <b>${rp(totalNilai)}</b> <span class="hint">(= jumlah stok × harga rata-rata)</span></p>`;
 }
 window.muatBahan = muatBahan;
